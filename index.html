@@ -26,6 +26,11 @@
   .lop .tag{font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.05em;font-size:11px;}
   .lop .chev{color:var(--muted);font-weight:700;}
   .lop .ph{color:var(--muted);font-style:italic;}
+  .goal{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);
+    border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;}
+  .dot-on{background:var(--established);} .dot-risk{background:var(--pin);} .dot-gate{background:var(--building);}
+  .lop .src{color:var(--muted);font-size:11px;margin-left:auto;white-space:nowrap;}
   /* zones */
   .zones{display:flex;gap:0;padding:20px 18px 6px;align-items:stretch;}
   .zone{flex:1;padding:0 10px;position:relative;}
@@ -86,13 +91,14 @@
   </header>
 
   <div class="lop">
-    <span class="tag">Ladders to our 2026 goals</span>
+    <span class="tag">2026 goals (L1)</span>
     <span class="chev">·</span>
-    <span><b>L1</b> 2026 goals</span><span class="chev">←</span>
-    <span><b>L2</b> programs</span><span class="chev">←</span>
-    <span><b>L3</b> initiatives (the cards below)</span>
-    <span class="chev">·</span>
-    <span class="ph">L1 row to be anchored from the LOP doc</span>
+    <span class="goal"><span class="dot dot-risk"></span>Grow SAM 9.9M → 10.6M</span>
+    <span class="goal"><span class="dot dot-on"></span>$30.7M core revenue (RR 5.0% · AOVe $130)</span>
+    <span class="goal"><span class="dot dot-risk"></span>ARPM1 → $140</span>
+    <span class="goal"><span class="dot dot-on"></span>90% of schools on evergreen agreements</span>
+    <span class="goal"><span class="dot dot-gate"></span>Launch Society brand · 40k Welcome/Insights completions</span>
+    <span class="src">Source: LOP (Airtable) · <span class="dot dot-on"></span> on track · <span class="dot dot-risk"></span> at risk · <span class="dot dot-gate"></span> gate-dependent</span>
   </div>
 
   <div class="zones" id="zones"></div>
@@ -103,12 +109,13 @@
     <b>Reading this map:</b> the colored bar = lifecycle stage; the border = how settled it is —
     <b>solid = committed</b>, <b>dashed = directional</b>, <b>dotted&nbsp;? = open question</b> (a decision leadership still owns).
     <br/><b>Why no hard dates here:</b> this is the at-a-glance map — dates live in the linked detail (e.g. the Fall 2026 timeline), so the plan can move without this view feeling "broken."
-    <br/><b>Draft for review · Updated Jun 5, 2026 · Owner: Angelica Villalobos.</b> Not all-encompassing by design — it links down to the detailed dashboards, it doesn't replace them.
+    <br/><b>Draft for review · Updated Jul 23, 2026 · Owner: Angelica Evans.</b> Not all-encompassing by design — it links down to the detailed dashboards, it doesn't replace them.
   </div>
 </div>
 
 <script>
 const FALL='https://avillalobosnsls.github.io/society-fall-2026-timeline/';
+const MERGE='https://avillalobosnsls.github.io/society-core-merge-timeline/';
 const zones=[
  {key:'now', pin:'You are here', title:'Today', sub:'The running business', items:[
    {nm:'FOL — Foundations of Leadership', d:'Core enrollment product; the front door for every member.', arc:'established', cf:'Committed'},
@@ -116,10 +123,10 @@ const zones=[
    {nm:'Invitations engine', d:'How chapters fill FOL today — HubSpot + Drupal checklist.', arc:'established', cf:'Committed', link:FALL},
  ]},
  {key:'bridge', title:'In motion', sub:"The bridge we're building now", items:[
-   {nm:'Society app (NIA v1 → v1.5)', d:'Member-experience refresh; v1.5 embeds the Society tracks.', arc:'validating', cf:'Committed', hz:'Now · Q3', link:FALL},
-   {nm:'Centralized auth / SSO', d:'One login across web + app — the v1.5 enabler. Shipped.', arc:'established', cf:'Committed'},
-   {nm:'Invitations modernization (SOR)', d:'Secure uploads → auto-import → segmentation → Customer.io.', arc:'building', cf:'Committed', hz:'Now · Q3', link:FALL},
-   {nm:'Drupal deprecation', d:'Move flows to Symfony; special-enroll chapters done.', arc:'ramping', cf:'Committed', link:FALL},
+   {nm:'Society app (v1 → v1.5)', d:'v1 live Jul 12; v1.1 (Society entry point) in Apple review; v1.5 embeds the tracks mid-Aug.', arc:'ramping', cf:'Committed', hz:'Now · Q3', link:MERGE},
+   {nm:'Centralized auth / SSO', d:'One login across web + app — completed July 2026.', arc:'established', cf:'Committed'},
+   {nm:'Invitations modernization (SOR)', d:'Uploads + auto-import live; segmentation in build → Customer.io payload (Aug).', arc:'building', cf:'Committed', hz:'Now · Q3', link:FALL},
+   {nm:'Drupal deprecation', d:'Move flows to Symfony; special-enroll chapters done. End-of-Q3 target — at risk.', arc:'ramping', cf:'Committed', link:FALL},
    {nm:'Moodle sunset', d:'Seal → archive (7-yr, ACEN) → purge.', arc:'building', cf:'Committed', link:FALL},
  ]},
  {key:'future', title:"Where we're going", sub:'Direction — partly drawn, partly open', items:[
