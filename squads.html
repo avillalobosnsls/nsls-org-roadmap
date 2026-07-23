@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>NSLS — Squads</title>
+<style>
+  :root{
+    --navy:#16233b; --ink:#1f2a44; --muted:#6b7890; --line:#e6e9f0; --band:#f5f7fb;
+    --confirmed:#2a9d8f; --planned:#3f8fd0; --review:#e0a100; --archive:#9aa6bd;
+    --pin:#e5484d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;}
+  .wrap{max-width:1180px;margin:28px auto;background:#fff;border-radius:14px;
+    box-shadow:0 8px 30px rgba(20,35,59,.10);overflow:hidden;}
+  header{padding:22px 28px 16px;border-bottom:1px solid var(--line);}
+  .tabs{display:flex;gap:8px;margin:0 0 14px;}
+  .tab{font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none;
+    padding:6px 14px;border:1px solid var(--line);border-radius:20px;background:var(--band);}
+  .tab.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+  h1{margin:0;font-size:24px;letter-spacing:-.02em;color:var(--navy);}
+  .sub{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:860px;}
+  .sub b{color:var(--ink);}
+  /* controls */
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 28px 0;}
+  .controls input{flex:1;min-width:180px;padding:8px 12px;font-size:13px;border:1px solid var(--line);
+    border-radius:8px;color:var(--ink);outline:none;}
+  .controls input:focus{border-color:var(--planned);}
+  .fbtn{font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:20px;border:1px solid var(--line);
+    background:#fff;color:var(--muted);cursor:pointer;}
+  .fbtn.on{color:#fff;border-color:transparent;}
+  .fbtn.on[data-f="Confirmed"]{background:var(--confirmed);}
+  .fbtn.on[data-f="Planned"]{background:var(--planned);}
+  .fbtn.on[data-f="Needs review"]{background:var(--review);color:#3a2a00;}
+  .fbtn.on[data-f="Archive"]{background:var(--archive);}
+  .fbtn.on[data-f="all"]{background:var(--navy);}
+  .count{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap;}
+  /* groups + grid */
+  .grp{padding:18px 28px 4px;}
+  .grp h2{margin:0 0 2px;font-size:16px;color:var(--navy);letter-spacing:-.01em;}
+  .grp .gsub{color:var(--muted);font-size:12px;margin:0 0 12px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;}
+  .card{border:1.5px solid var(--line);border-radius:10px;padding:11px 12px 12px;background:#fff;border-left-width:5px;}
+  .bl-Confirmed{border-left-color:var(--confirmed);} .bl-Planned{border-left-color:var(--planned);}
+  .bl-Needs.review, .bl-review{border-left-color:var(--review);} .bl-Archive{border-left-color:var(--archive);}
+  .card.is-archive{opacity:.65;}
+  .cn{font-weight:700;font-size:13.5px;color:var(--ink);line-height:1.25;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
+  .ws{font-size:10px;font-weight:800;color:var(--muted);background:var(--band);border:1px solid var(--line);
+    padding:1px 6px;border-radius:5px;white-space:nowrap;}
+  .cd{color:var(--muted);font-size:12px;margin:5px 0 9px;line-height:1.4;white-space:pre-line;}
+  .meta{font-size:11.5px;color:var(--ink);margin:0 0 8px;line-height:1.5;}
+  .meta b{font-weight:700;}
+  .meta .sl{color:var(--planned);font-weight:700;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .chip{font-size:10.5px;font-weight:700;padding:2.5px 7px;border-radius:20px;letter-spacing:.02em;color:#fff;}
+  .c-Confirmed{background:var(--confirmed);} .c-Planned{background:var(--planned);}
+  .c-review{background:var(--review);color:#3a2a00;} .c-Archive{background:var(--archive);}
+  .l1{font-size:10.5px;font-weight:700;color:var(--muted);background:var(--band);border:1px solid var(--line);
+    padding:2px 7px;border-radius:20px;}
+  .foot{padding:14px 28px 20px;color:var(--muted);font-size:12px;background:var(--band);border-top:1px solid var(--line);margin-top:18px;}
+  .foot b{color:var(--ink);}
+  @media(max-width:700px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <nav class="tabs">
+      <a class="tab" href="index.html">Portfolio map</a>
+      <a class="tab on" href="squads.html">Squads</a>
+    </nav>
+    <h1>NSLS — Squads</h1>
+    <p class="sub">Every squad in one place: the <b>10 strategy workstreams</b> confirmed at the 5/26 SLT market-strategy alignment, plus the operational squads running day-to-day. Each card shows the lead, the focus/KPI, the Slack channel, and the goal it ladders to.</p>
+  </header>
+
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search squads, leads, members, channels…"/>
+    <button class="fbtn on" data-f="all">All</button>
+    <button class="fbtn" data-f="Confirmed">Confirmed</button>
+    <button class="fbtn" data-f="Planned">Planned</button>
+    <button class="fbtn" data-f="Needs review">Needs review</button>
+    <button class="fbtn" data-f="Archive">Archived</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div id="groups"></div>
+
+  <div class="foot">
+    <b>Source:</b> LOP Airtable · Squads table · pulled Jul 23, 2026. Workstream numbers come from the
+    "SLT Pre-Read — Aligning on Market Strategy" agreed live 2026-05-26; operational squads run via their Slack channels.
+    <br/><b>Owner: Angelica Evans.</b> Edits belong in Airtable — this page mirrors it.
+  </div>
+</div>
+
+<script>
+const SQUADS=[
+ // 5/26 strategy workstreams
+ {g:'ws', ws:1, nm:'System of Record', st:'Confirmed', lead:'Angelica Evans', l1:'Simplification / Efficiency',
+  d:'Top of funnel: automate & secure invites — CSV to Customer.io ingestion; boost email open/click/conversion.\nKPI: 2026 Enablement Road Map delivered, QA’d, and in production.',
+  sl:'#system-of-record', team:'David Adams, Juan Maggi, Angelica Evans'},
+ {g:'ws', ws:2, nm:'Enrollment Squad', st:'Confirmed', lead:'Julia Botz', l1:'Core Revenue',
+  d:'Enrollment funnel: already optimized; keep optimizing; feed cleaner inputs from WS1.\nKPI: test velocity toward enrollment-funnel conversion and AOV.',
+  sl:'#enrollment-funnel-growth-squad', team:'Julia Botz, Evgeny, Robert'},
+ {g:'ws', ws:3, nm:'Product Integration Squad', st:'Needs review', lead:'Angelica Evans', l1:'Product Engagement',
+  d:'Society integration into the Honor member product experience — new features inside the member area.\nKPI: roadmap for Society becoming the core product experience, defined and delivered.',
+  team:'Angelica Evans, Juan, Tyler'},
+ {g:'ws', ws:5, nm:'Content Delivery Integration & Rollout', st:'Confirmed', lead:'Lauren Prentiss', l1:'Product Engagement',
+  d:'Content delivery integration and rollout.\nKPI: clarity on who (schools & internal team) does what when; product experience definition; product communication.',
+  sl:'#society-bridge', team:'Jordan Perry, Kevin Prentiss, Chris Higbee, Lauren, Angelica, MOB, Chelsea'},
+ {g:'ws', ws:6, nm:'Content Development (Leadership & A&E on Society)', st:'Planned', lead:'LaShaundra Randolph', l1:'Product Engagement',
+  d:'Leadership and A&E content on Society.\nKPI: all core product content available on Society, ready for WS5 to integrate.',
+  team:'LaShaundra, Jordan, Kevin, Lauren, Julia, Whitney?'},
+ {g:'ws', ws:7, nm:'Society Product Development', st:'Confirmed', lead:'Lauren Prentiss', l1:'Product Engagement',
+  d:'Society product development.\nKPI: roadmap of core Society features (“lego pieces”) defined and delivered; product velocity.',
+  sl:'#society', team:'Lauren, Red, Kyle, Adam Munns, Kevin'},
+ {g:'ws', ws:8, nm:'Product-Led Growth', st:'Planned', lead:'Chris Higbee', l1:'Core Revenue',
+  d:'PLG for the Associate segment, in service of college-market domination — schools provide invites school-wide and are incentivized to expand Society adoption.\nKPI: expanded public surface area of Society creates referral loops and additional sign-ups.',
+  team:'B2B: Chris Higbee · B2C: TBD (needs lifecycle)'},
+ {g:'ws', ws:9, nm:'Freemium Monetization', st:'Planned', lead:'Chris Higbee', l1:'Core Revenue',
+  d:'Freemium monetization of the Associate Tier.\nKPI: mapped & testable hypotheses for monetizing at B2B, B2C, or both.',
+  team:'B2B: Chris Higbee · B2C: TBD'},
+ {g:'ws', ws:10, nm:'MEx Automation', st:'Confirmed', lead:'Kimberly Campbell', l1:'Simplification / Efficiency',
+  d:'Member Experience (MEx) automation.\nKPI: x% reduction in tickets; fewer out-of-SLA responses; client feedback.',
+  sl:'#mex-ai-automation-task-force', team:'Ashleigh Smith, Aicel Tavares, Chelsea Byers, Isaia Cirillo, Kimberly Campbell, Kara Klimuszko, Angelica Evans, Davo Wood'},
+ // Operational squads
+ {g:'op', nm:'BI / Data', st:'Confirmed', lead:'Jordan Tannenbaum', l1:'Core Revenue',
+  d:'Data team collaboration with BI stakeholders (“the data squad”). Cross-cutting support to other squads.',
+  sl:'#bi-squad', team:'Brandon Evans, Angelica Evans, Rumzy, Kibaek, Royce Rowan, Isaia Cirillo, TBD Data Analyst'},
+ {g:'op', nm:'Invitation Comms', st:'Confirmed', lead:'Michael O’Brien', l1:'Core Revenue',
+  d:'Invitation email/postcard comms; per-chapter personalization. Metric: Response Rate.',
+  sl:'#invitations-comms-squad', team:'MOB, Boris'},
+ {g:'op', nm:'Marketing Automation', st:'Confirmed', lead:'Josh Hrala', l1:'Core Revenue',
+  d:'Marketing / AI automation collaboration.', sl:'#marketing-automation-squad', team:'Josh Hrala'},
+ {g:'op', nm:'Lifecycle Marketing', st:'Confirmed', lead:'Andrew Hesse', l1:'Core Revenue',
+  d:'Lifecycle marketing. Metric: LTV → $140.', sl:'#fol-lifecycle-marketing', team:'Bruno, Andrew'},
+ {g:'op', nm:'Shop', st:'Confirmed', lead:'Michael O’Brien', l1:'Core Revenue',
+  d:'NSLS Shop revenue. Metric: ~$1.3M / LTV → $140.', sl:'#shop-squad', team:'MOB, Tatiana (Michael Adamian runs the calls)'},
+ {g:'op', nm:'Content & Social Media', st:'Confirmed', lead:'Gabriela R Cordeiro', l1:'Core Revenue',
+  d:'Social media performance & content. Runs performance check-ins.', sl:'#social-squad', team:'Nicole, Josh Hrala'},
+ {g:'op', nm:'Amplify — VoC', st:'Planned', lead:'Kimberly Campbell', l1:'',
+  d:'Amplify — Voice of Customer.', team:'Kimberly Campbell, MOB, Julia Botz, Kara Klimuszko'},
+ {g:'op', nm:'Inbound Engine — B2B', st:'Confirmed', lead:'Josh Hrala', l1:'Core Revenue',
+  d:'Increase the number of qualified inbound B2B leads.'},
+ {g:'op', nm:'Local PR & Awareness — B2B', st:'Confirmed', lead:'Joseph Cupka', l1:'Core Revenue',
+  d:'Integrated presence on campuses via PR, events, and other means. Engagement KPI forthcoming with attribution work.'},
+ {g:'op', nm:'CS Consultation Playbook — B2B', st:'Confirmed', lead:'Mel Rosal', l1:'Core Revenue',
+  d:'Standardize the consultation call, then create a playbook.'},
+ {g:'op', nm:'Sales Process Revamp — B2B', st:'Confirmed', lead:'Mel Rosal', l1:'Core Revenue',
+  d:'Increase conversions through the sales process and into first invites sent.'},
+ {g:'op', nm:'Referral Revitalization — B2B', st:'Confirmed', lead:'Hannah Stoneburner', l1:'Core Revenue',
+  d:'Increase the number of referrals we receive for B2B leads.'},
+ {g:'op', nm:'Stakeholder Mapping — B2B', st:'Confirmed', lead:'Hannah Stoneburner', l1:'Core Revenue',
+  d:'Document all school stakeholders to improve awareness of NSLS at the school.'},
+ {g:'op', nm:'Chapter Health — B2B', st:'Confirmed', lead:'Jordan Tannenbaum', l1:'Core Revenue',
+  d:'Create a chapter health score and dashboard to show impact on business metrics.', sl:'#chapter-health-squad'},
+ {g:'op', nm:'Culture Squad', st:'Confirmed', lead:'Heather Darnell', l1:'Team', d:''},
+ {g:'op', nm:'Impact Day Squad', st:'Confirmed', lead:'Joseph Cupka', l1:'Core Revenue',
+  d:'Execute and plan Fall and Spring Impact Day events.'},
+ {g:'op', nm:'Summit Ticket Squad', st:'Confirmed', lead:'Joseph Cupka', l1:'Core Revenue',
+  d:'Drive Summit registrations across in-person and virtual tickets.'},
+ {g:'op', nm:'Summit Logistics Squad', st:'Confirmed', lead:'Derald Dryman', l1:'Core Revenue',
+  d:'Own all Summit operations and logistics: venue, production, broadcast, vendor, and infrastructure.'},
+ {g:'op', nm:'NASPA Logistics Squad', st:'Confirmed', lead:'Joseph Cupka', l1:'Core Revenue',
+  d:'Own all NASPA operations and logistics: booth build, materials, travel, staffing, scheduling.'},
+ {g:'op', nm:'NASPA Gameday Squad', st:'Confirmed', lead:'Joseph Cupka', l1:'Core Revenue',
+  d:'Execute NASPA on-site: booth activation, lead capture, meetings, and NASPA Dinner.'},
+ {g:'op', nm:'Advisor Impact Network Squad', st:'Confirmed', lead:'Joseph Cupka', l1:'Core Revenue',
+  d:'Convene and grow the Advisor Impact Network: monthly founding-advisor cohort, feedback loops, and program input into Society.',
+  sl:'#advisor-impact-network'},
+ // Archived
+ {g:'ar', nm:'Events (Member & Chapter)', st:'Archive', lead:'Joseph Cupka', l1:'Core Revenue',
+  d:'Summit, Induction, Impact Day; chapter & national events. Metric: 9 Event Programs.', sl:'#events-squad', team:'Joe, Derald, Jordan'},
+ {g:'ar', nm:'Scholarships & Awards', st:'Archive', lead:'Joseph Cupka', l1:'',
+  d:'NSLS scholarships & awards.', sl:'#scholarship-and-award-squad', team:'Joe, Ashleigh'},
+];
+const GROUPS=[
+ {key:'ws', title:'Strategy workstreams', sub:'The squad organization confirmed at the 5/26 SLT strategic alignment (WS4 not assigned).'},
+ {key:'op', title:'Operational squads', sub:'Running day-to-day, mostly via dedicated Slack channels.'},
+ {key:'ar', title:'Archived', sub:'No longer running as squads.'},
+];
+const STCLS={'Confirmed':'Confirmed','Planned':'Planned','Needs review':'review','Archive':'Archive'};
+const root=document.getElementById('groups');
+function render(){
+  const q=(document.getElementById('q').value||'').toLowerCase();
+  const f=document.querySelector('.fbtn.on').dataset.f;
+  root.innerHTML='';
+  let shown=0;
+  GROUPS.forEach(G=>{
+    const items=SQUADS.filter(s=>s.g===G.key)
+      .filter(s=>f==='all'?true:s.st===f)
+      .filter(s=>!q||[s.nm,s.lead,s.d,s.sl,s.team,s.l1].join(' ').toLowerCase().includes(q));
+    if(!items.length)return;
+    shown+=items.length;
+    const cards=items.map(s=>{
+      const cls=STCLS[s.st];
+      const ws=s.ws?`<span class="ws">WS${s.ws}</span>`:'';
+      const meta=[
+        `<b>Lead:</b> ${s.lead}`,
+        s.team?`<b>Team:</b> ${s.team}`:'',
+        s.sl?`<span class="sl">${s.sl}</span>`:'',
+      ].filter(Boolean).join(' · ');
+      const l1=s.l1?`<span class="l1">↳ ${s.l1}</span>`:'';
+      return `<div class="card bl-${cls} ${s.st==='Archive'?'is-archive':''}">
+        <div class="cn">${ws}${s.nm}</div>
+        ${s.d?`<div class="cd">${s.d}</div>`:'<div class="cd"></div>'}
+        <div class="meta">${meta}</div>
+        <div class="chips"><span class="chip c-${cls}">${s.st}</span>${l1}</div></div>`;
+    }).join('');
+    root.insertAdjacentHTML('beforeend',
+      `<div class="grp"><h2>${G.title}</h2><p class="gsub">${G.sub}</p><div class="grid">${cards}</div></div>`);
+  });
+  document.getElementById('count').textContent=`${shown} of ${SQUADS.length} squads`;
+}
+document.getElementById('q').addEventListener('input',render);
+document.querySelectorAll('.fbtn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');render();
+}));
+render();
+</script>
+</body>
+</html>
